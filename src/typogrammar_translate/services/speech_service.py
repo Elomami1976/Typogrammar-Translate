@@ -176,18 +176,17 @@ class SapiBackend(SpeechBackend):
         """
         import win32com.client
 
-        sp = self._ensure()
+        self._ensure()
         if voice.token_id not in self._tokens:
             self.list_voices()
+        # A separate voice object writing to memory: works on machines without an
+        # audio device (e.g. CI runners) and leaves the playback voice untouched.
+        sp = win32com.client.Dispatch("SAPI.SpVoice")
         sp.Voice = self._tokens[voice.token_id]
         stream = win32com.client.Dispatch("SAPI.SpMemoryStream")
-        previous = sp.AudioOutputStream
         sp.AudioOutputStream = stream
-        try:
-            sp.Speak(text, SVSF_IS_NOT_XML)
-            return len(bytes(stream.GetData()))
-        finally:
-            sp.AudioOutputStream = previous
+        sp.Speak(text, SVSF_IS_NOT_XML)
+        return len(bytes(stream.GetData()))
 
     def stop(self) -> None:
         if self._voice_obj is not None:
