@@ -123,4 +123,5 @@ def pytest_runtest_logreport(report):
         return
     path, line, _ = report.location
     text = str(report.longrepr)[-1500:].replace("%", "%25").replace("\r", "").replace("\n", "%0A")
-    print(f"\n::error file={path},line={(line or 0) + 1},title={report.nodeid}::{text}")
+    sys.__stdout__.write(f"\n::error file={path},line={(line or 0) + 1},title={report.nodeid}::{text}\n")
+    sys.__stdout__.flush()
