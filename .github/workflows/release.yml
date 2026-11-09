@@ -1,7 +1,7 @@
 name: Release
 
-# Builds the installer from a version tag (e.g. v1.0.0) and creates a DRAFT
-# GitHub release with the artifacts. A maintainer reviews and publishes it.
+# Builds the installer from a version tag (e.g. v1.0.0) and publishes a
+# GitHub release with the artifacts (can also be re-run via workflow_dispatch).
 on:
   push:
     tags: ["v*.*.*"]
@@ -12,7 +12,7 @@ on:
         required: true
 
 permissions:
-  contents: write   # needed only to create the draft release
+  contents: write   # needed to create and publish the release
 
 jobs:
   release:
@@ -93,11 +93,31 @@ jobs:
       - name: Package portable zip
         run: Compress-Archive -Path "$env:OUT\dist\TypoGrammarTranslate" -DestinationPath "$env:OUT\TypoGrammarTranslate-${{ env.TAG }}-portable-x64.zip"
 
-      - name: Create draft release
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $notes = "See CHANGELOG.md. Windows 10/11 64-bit. Translation models are downloaded inside the app."
-          gh release create $env:TAG --draft --title "TypoGrammar Translate $env:TAG" --notes $notes `
-            (Get-ChildItem "$env:OUT\installer\*").FullName `
-            "$env:OUT\TypoGrammarTranslate-${{ env.TAG }}-portable-x64.zip"
+          $files = @((Get-ChildItem "$env:OUT\installer\*").FullName) + "$env:OUT\TypoGrammarTranslate-$env:TAG-portable-x64.zip"
+          $notes = @"
+          ## TypoGrammar Translate $env:TAG
+
+          Private, offline English translation for Windows 10/11 (64-bit).
+
+          **Download:** ``TypoGrammarTranslate-1.0.0-Setup-x64.exe`` (installer) or the portable ZIP.
+          Translation models are downloaded inside the app (**Language Models**).
+
+          The installer is not code-signed, so Windows SmartScreen may show a warning: choose
+          *More info → Run anyway*. Verify the download with the ``.sha256`` file.
+
+          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/$env:TAG/CHANGELOG.md) for details and known limitations.
+          "@
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # Release already exists (e.g. created earlier as a draft): update and publish it.
+            gh release upload $env:TAG @files --clobber
+            if ($LASTEXITCODE -ne 0) { throw "upload failed" }
+            gh release edit $env:TAG --draft=false --latest --title "TypoGrammar Translate $env:TAG" --notes $notes
+          } else {
+            gh release create $env:TAG @files --latest --title "TypoGrammar Translate $env:TAG" --notes $notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "release publish failed" }
