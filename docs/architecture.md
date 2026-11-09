@@ -50,6 +50,10 @@ src/typogrammar_translate/
    package was trained.
 6. **Inference**: CTranslate2 on the CPU, with beam size 4 and length penalty 0.2 (Argos
    defaults), batched by up to 16 sentences. Cancellation is checked between batches.
+   Models run in the precision they were packaged with (`compute_type="default"`).
+   CTranslate2's `auto` mode can pick `int16` on some CPUs, which makes some Argos models
+   (e.g. es → en) produce repeated garbage. As a safety net, runaway repetitive output is
+   detected and the batch is retried with the model reloaded in `float32`.
 7. **Reassembly**: sentences are joined with a space (no space for Japanese), and lines are
    restored.
 

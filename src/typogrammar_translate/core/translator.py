@@ -183,17 +183,42 @@ class _BPETokenizer:
 _CLOCK_SPACING = re.compile(r"(\d):\s+(\d{2})\b")
 
 
+def looks_degenerate(source: str, output: str) -> bool:
+    """Detect runaway decoding (e.g. "tiempo tiempo tiempo ..." or "mainstremainstre...").
+
+    Such output appears when a model is run with an unsuitable numeric type on
+    some CPUs. Normal translations are never many times longer than the source
+    while consisting of one short repeated fragment.
+    """
+    out = output.strip()
+    if len(out) < 40 or len(out) < 3 * max(len(source.strip()), 1):
+        return False
+    for size in range(1, 16):
+        unit = out[:size]
+        if unit and out.count(unit) * size >= 0.6 * len(out):
+            return True
+    words = out.split()
+    if len(words) >= 8:
+        most = max(words.count(w) for w in set(words))
+        if most >= 0.5 * len(words):
+            return True
+    return False
+
+
 class _LoadedModel:
-    def __init__(self, model: InstalledModel) -> None:
+    def __init__(self, model: InstalledModel, compute_type: str = "default") -> None:
         import ctranslate2
 
         self.model = model
+        # "default" keeps the precision the model was packaged with. "auto" can pick
+        # int16 on some CPUs, which makes certain Argos models emit garbage.
+        self.compute_type = compute_type
         self.translator = ctranslate2.Translator(
             str(model.path / "model"),
             device="cpu",
             inter_threads=1,
             intra_threads=0,
-            compute_type="auto",
+            compute_type=compute_type,
         )
         if model.tokenizer_kind == "sentencepiece":
             self.tokenizer = _SentencePieceTokenizer(model.path / "sentencepiece.model")
@@ -316,6 +341,7 @@ class TranslationEngine:
             if not sentences:
                 out_lines.append("")
                 continue
+            lm = self._loaded.get(lm.model.direction, lm)  # may have been upgraded to float32
             translated = self._translate_sentences(lm, sentences, cancelled)
             out_lines.append(joiner.join(t for t in translated if t))
         return "\n".join(out_lines)
@@ -329,26 +355,50 @@ class TranslationEngine:
             if cancelled():
                 raise OperationCancelledError("Translation cancelled.")
             batch = sentences[i : i + MAX_BATCH]
-            tokens = [lm.tokenizer.encode(s) for s in batch]
-            kwargs = {}
-            if prefix:
-                kwargs["target_prefix"] = [[prefix]] * len(tokens)
-            outputs = lm.translator.translate_batch(
-                tokens,
-                beam_size=BEAM_SIZE,
-                num_hypotheses=1,
-                length_penalty=LENGTH_PENALTY,
-                replace_unknowns=True,
-                max_decoding_length=MAX_DECODING_LENGTH,
-                max_input_length=0,
-                **kwargs,
-            )
-            for out in outputs:
-                value = lm.tokenizer.decode(out.hypotheses[0])
-                if prefix and value.startswith(prefix):
-                    value = value[len(prefix) :]
-                results.append(value.strip())
+            values = self._run_batch(lm, batch, prefix)
+            if lm.compute_type != "float32" and any(
+                looks_degenerate(s, v) for s, v in zip(batch, values, strict=True)
+            ):
+                log.warning("Degenerate output with compute type %s; retrying in float32.",
+                            lm.compute_type)
+                lm = self._reload_float32(lm)
+                values = self._run_batch(lm, batch, prefix)
+            results.extend(values)
         return results
+
+    @staticmethod
+    def _run_batch(lm: _LoadedModel, batch: list[str], prefix: str) -> list[str]:
+        tokens = [lm.tokenizer.encode(s) for s in batch]
+        kwargs = {}
+        if prefix:
+            kwargs["target_prefix"] = [[prefix]] * len(tokens)
+        outputs = lm.translator.translate_batch(
+            tokens,
+            beam_size=BEAM_SIZE,
+            num_hypotheses=1,
+            length_penalty=LENGTH_PENALTY,
+            replace_unknowns=True,
+            max_decoding_length=MAX_DECODING_LENGTH,
+            max_input_length=0,
+            **kwargs,
+        )
+        values = []
+        for out in outputs:
+            value = lm.tokenizer.decode(out.hypotheses[0])
+            if prefix and value.startswith(prefix):
+                value = value[len(prefix) :]
+            values.append(value.strip())
+        return values
+
+    def _reload_float32(self, lm: _LoadedModel) -> _LoadedModel:
+        """Replace a loaded model with a full-precision instance (kept for this session)."""
+        key = lm.model.direction
+        new = _LoadedModel(lm.model, compute_type="float32")
+        old = self._loaded.get(key)
+        self._loaded[key] = new
+        if old is not None and old is not new:
+            old.close()
+        return new
 
     def close(self) -> None:
         self.unload_all()

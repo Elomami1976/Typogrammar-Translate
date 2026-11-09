@@ -31,10 +31,12 @@ First public release.
 - A Windows installer (Inno Setup) with Start Menu and optional desktop shortcuts, per-user or
   all-users installation, and an uninstall option to keep or delete models.
 - A `--self-test` mode for headless verification of a build.
+- Protection against CPU-dependent garbage output: models run in their packaged precision,
+  and runaway repetitive output is detected and retried in full precision.
 - GitHub Actions workflows for tests, Windows builds and draft releases.
 
 ### Verification performed for this release
-- Unit tests (201), UI tests (21) and integration tests (34, with real models and Windows
+- Unit tests (204), UI tests (21) and integration tests (35, with real models and Windows
   speech) passed locally on Windows 11 with Python 3.12.10.
 - All 18 pinned models were downloaded from argos-net.com, checksum-verified, installed and
   test-translated, from source and from the frozen executable (`--self-test`: 18/18).

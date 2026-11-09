@@ -146,3 +146,18 @@ def test_offline_translation(engine, monkeypatch):
     engine.unload_all()  # force a fresh model load while offline
     out = engine.translate("The house is small.", "en", "de")
     _looks_valid(out, "de")
+
+
+def test_recovers_from_degenerate_precision(engine):
+    """int16 makes es->en emit garbage on any CPU; the engine must retry in float32."""
+    from typogrammar_translate.core import translator as tr
+
+    _require(engine, "es", "en")
+    model = engine.installed_models()[("es", "en")]
+    with engine.exclusive():
+        engine.unload_all()
+        engine._loaded[("es", "en")] = tr._LoadedModel(model, compute_type="int16")
+    out = engine.translate("El tren sale a las 8:15.\nGracias.", "es", "en")
+    assert "8:15" in out
+    assert engine._loaded[("es", "en")].compute_type == "float32"
+    engine.unload_all()
