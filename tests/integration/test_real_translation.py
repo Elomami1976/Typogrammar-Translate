@@ -149,15 +149,39 @@ def test_offline_translation(engine, monkeypatch):
 
 
 def test_recovers_from_degenerate_precision(engine):
-    """int16 makes es->en emit garbage on any CPU; the engine must retry in float32."""
+    """Real int16 garbage (where the CPU supports int16) is retried in float32."""
+    import ctranslate2
+
     from typogrammar_translate.core import translator as tr
 
     _require(engine, "es", "en")
+    if "int16" not in ctranslate2.get_supported_compute_types("cpu"):
+        pytest.skip("CPU has no int16 support")
     model = engine.installed_models()[("es", "en")]
     with engine.exclusive():
         engine.unload_all()
         engine._loaded[("es", "en")] = tr._LoadedModel(model, compute_type="int16")
     out = engine.translate("El tren sale a las 8:15.\nGracias.", "es", "en")
     assert "8:15" in out
+    assert engine._loaded[("es", "en")].compute_type == "float32"
+    engine.unload_all()
+
+
+def test_degenerate_output_triggers_float32_retry(engine, monkeypatch):
+    """Simulated garbage from the first attempt (any CPU); the real float32 retry must succeed."""
+    from typogrammar_translate.core import translator as tr
+
+    _require(engine, "es", "en")
+    real_run = tr.TranslationEngine._run_batch
+
+    def garbage_unless_float32(lm, batch, prefix):
+        if lm.compute_type != "float32":
+            return ["mainstre" * 60 for _ in batch]
+        return real_run(lm, batch, prefix)
+
+    monkeypatch.setattr(tr.TranslationEngine, "_run_batch", staticmethod(garbage_unless_float32))
+    engine.unload_all()
+    out = engine.translate("El tren sale a las 8:15.", "es", "en")
+    assert "8:15" in out and "mainstre" not in out
     assert engine._loaded[("es", "en")].compute_type == "float32"
     engine.unload_all()

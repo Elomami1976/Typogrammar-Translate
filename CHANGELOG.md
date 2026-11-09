@@ -36,7 +36,7 @@ First public release.
 - GitHub Actions workflows for tests, Windows builds and draft releases.
 
 ### Verification performed for this release
-- Unit tests (204), UI tests (21) and integration tests (35, with real models and Windows
+- Unit tests (204), UI tests (21) and integration tests (36, with real models and Windows
   speech) passed locally on Windows 11 with Python 3.12.10.
 - All 18 pinned models were downloaded from argos-net.com, checksum-verified, installed and
   test-translated, from source and from the frozen executable (`--self-test`: 18/18).
