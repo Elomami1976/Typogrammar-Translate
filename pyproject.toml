@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "typogrammar-translate"
+version = "1.0.0"
+description = "Private, offline English translation for Windows (Argos Translate models, PySide6)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "TypoGrammar", email = "elomami1976@gmail.com" }]
+requires-python = ">=3.12,<3.13"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: Microsoft :: Windows :: Windows 10",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Linguistic",
+]
+# Exact pins live in requirements.txt / requirements-argos.txt (argostranslate is
+# installed with --no-deps; see docs/architecture.md).
+dependencies = [
+    "PySide6-Essentials==6.12.0",
+    "ctranslate2==4.8.5",
+    "sentencepiece==0.2.3",
+    "sacremoses==0.1.1",
+    "pywin32==312; sys_platform == 'win32'",
+]
+
+[project.urls]
+Homepage = "https://typogrammar.com"
+Repository = "https://github.com/Elomami1976/Typogrammar-Translate"
+
+[project.gui-scripts]
+typogrammar-translate = "typogrammar_translate.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+typogrammar_translate = ["resources/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+qt_api = "pyside6"
+markers = [
+    "models: requires installed Argos models (TYPOGRAMMAR_TEST_MODELS_DIR)",
+    "network: requires internet access",
+    "windows: requires Windows APIs",
+]
+filterwarnings = ["ignore::DeprecationWarning:sacremoses.*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101", "B008", "S110", "S112", "S603", "S607", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"scripts/**" = ["S"]

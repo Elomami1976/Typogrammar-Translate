@@ -1,0 +1,103 @@
+name: Release
+
+# Builds the installer from a version tag (e.g. v1.0.0) and creates a DRAFT
+# GitHub release with the artifacts. A maintainer reviews and publishes it.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build (e.g. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write   # needed only to create the draft release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: "1"
+      OUT: ${{ github.workspace }}\build-output
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      HAS_CERT: ${{ secrets.WINDOWS_CERT_PFX_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check tag matches application version
+        run: |
+          $v = python -c "import sys; sys.path.insert(0,'src'); import typogrammar_translate as t; print(t.__version__)"
+          if ("v$v" -ne $env:TAG) { throw "Tag $env:TAG does not match version $v" }
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps -r requirements-argos.txt
+
+      - name: Install Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Download and verify models
+        run: python scripts/verify_models.py --index --download "${{ github.workspace }}\..\model-cache" --install "${{ github.workspace }}\..\models"
+
+      - name: Full test suite with real models
+        env:
+          TYPOGRAMMAR_TEST_MODELS_DIR: ${{ github.workspace }}\..\models
+          TYPOGRAMMAR_TEST_MODEL_CACHE: ${{ github.workspace }}\..\model-cache
+        run: python -m pytest -q -rs
+
+      - name: Build application and installer
+        run: >
+          powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
+          -OutDir "$env:OUT" -Python (Get-Command python).Source -SkipTests
+
+      # Optional code signing: configure repository secrets
+      # WINDOWS_CERT_PFX_BASE64 and WINDOWS_CERT_PASSWORD (see docs/installation.md).
+      - name: Sign installer (if a certificate is configured)
+        if: env.HAS_CERT == 'true'
+        env:
+          CERT: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $pfx = "$env:RUNNER_TEMP\cert.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT))
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
+                      Where-Object { $_.FullName -match "x64" } | Select-Object -Last 1
+          Get-ChildItem "$env:OUT\installer" -Filter *.exe | ForEach-Object {
+            & $signtool.FullName sign /f $pfx /p $env:CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "signing failed" }
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Out-File -Encoding ascii "$($_.FullName).sha256"
+          }
+          Remove-Item $pfx
+
+      - name: Self-test frozen executable
+        run: |
+          $p = Start-Process "$env:OUT\dist\TypoGrammarTranslate\TypoGrammarTranslate.exe" `
+                 -ArgumentList "--self-test", "`"$env:OUT\selftest.json`"", "--models-dir", "`"${{ github.workspace }}\..\models`"" `
+                 -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content "$env:OUT\selftest.json"; throw "Frozen self-test failed" }
+
+      - name: Package portable zip
+        run: Compress-Archive -Path "$env:OUT\dist\TypoGrammarTranslate" -DestinationPath "$env:OUT\TypoGrammarTranslate-${{ env.TAG }}-portable-x64.zip"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "See CHANGELOG.md. Windows 10/11 64-bit. Translation models are downloaded inside the app."
+          gh release create $env:TAG --draft --title "TypoGrammar Translate $env:TAG" --notes $notes `
+            (Get-ChildItem "$env:OUT\installer\*").FullName `
+            "$env:OUT\TypoGrammarTranslate-${{ env.TAG }}-portable-x64.zip"

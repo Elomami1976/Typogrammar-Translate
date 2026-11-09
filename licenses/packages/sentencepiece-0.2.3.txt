@@ -1,0 +1,4 @@
+sentencepiece 0.2.3
+License: Apache-2.0
+
+(The distribution ships no license file; the full standard text of the license named above is in the licenses/ folder.)

@@ -1,0 +1,6 @@
+# Argos Translate is installed WITHOUT its dependencies (pip --no-deps).
+# TypoGrammar Translate uses Argos model packages, metadata and its BPE
+# implementation, and runs inference with CTranslate2 directly. Argos's
+# Stanza/spaCy/MiniSBD sentence splitters (which pull in PyTorch, ~1 GB, and
+# MiniSBD may download data at translation time) are deliberately not used.
+argostranslate==1.11.0

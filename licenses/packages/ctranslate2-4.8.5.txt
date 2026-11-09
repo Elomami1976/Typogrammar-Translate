@@ -1,0 +1,5 @@
+ctranslate2 4.8.5
+License: MIT
+Home page: https://opennmt.net
+
+(The distribution ships no license file; the full standard text of the license named above is in the licenses/ folder.)

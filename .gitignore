@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build outputs
+build/
+build-output/
+dist/
+*.spec.bak
+
+# Models and caches (never commit model files)
+models/
+model-cache/
+*.argosmodel
+*.part
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
