@@ -115,3 +115,12 @@ def fake_speech_factory():
         return lambda: FakeSpeechBackend(voices)
 
     return factory
+
+
+def pytest_runtest_logreport(report):
+    """On GitHub Actions, surface failures as annotations (visible without log access)."""
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not report.failed:
+        return
+    path, line, _ = report.location
+    text = str(report.longrepr)[-1500:].replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+    print(f"\n::error file={path},line={(line or 0) + 1},title={report.nodeid}::{text}")
