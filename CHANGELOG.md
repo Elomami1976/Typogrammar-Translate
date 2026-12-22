@@ -3,7 +3,7 @@
 All notable changes are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-21
 
 ### Added
 - Chinese (Simplified) in both directions: English → Chinese and Chinese → English

@@ -97,13 +97,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $version = $env:TAG.TrimStart("v")
           $files = @((Get-ChildItem "$env:OUT\installer\*").FullName) + "$env:OUT\TypoGrammarTranslate-$env:TAG-portable-x64.zip"
           $notes = @"
           ## TypoGrammar Translate $env:TAG
 
           Private, offline English translation for Windows 10/11 (64-bit).
 
-          **Download:** ``TypoGrammarTranslate-1.0.0-Setup-x64.exe`` (installer) or the portable ZIP.
+          **Download:** ``TypoGrammarTranslate-$version-Setup-x64.exe`` (installer) or the portable ZIP.
           Translation models are downloaded inside the app (**Language Models**).
 
           The installer is not code-signed, so Windows SmartScreen may show a warning: choose
