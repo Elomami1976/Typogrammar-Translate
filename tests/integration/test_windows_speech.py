@@ -35,7 +35,7 @@ def test_synthesizes_audio_for_each_available_language(backend):
     voices = backend.list_voices()
     samples = {"en": "Hello world.", "ar": "مرحبا بالعالم.", "fr": "Bonjour.", "de": "Hallo Welt.",
                "es": "Hola mundo.", "it": "Ciao mondo.", "pt": "Olá mundo.", "ru": "Привет мир.",
-               "id": "Halo dunia.", "ja": "こんにちは世界。"}
+               "id": "Halo dunia.", "ja": "こんにちは世界。", "zh": "你好，世界。"}
     synthesized = 0
     for code, text in samples.items():
         voice = select_voice(voices, code)

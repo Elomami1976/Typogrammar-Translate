@@ -41,7 +41,7 @@ Qt libraries are dynamically linked and can be replaced by the user.</li>
 <h3>Translation models</h3>
 <p>Language models are downloaded separately from the Argos Translate package repository
 (argos-net.com) and are not part of this application. Licenses differ between models:
-the version&nbsp;1.9 models for French, Spanish&rarr;English, Portuguese and Indonesian are derived
+the version&nbsp;1.9 models for French, Spanish&rarr;English, Portuguese, Indonesian and Chinese are derived
 from OPUS-MT and licensed <b>CC BY 4.0</b> (Tiedemann &amp; Thottingal, &ldquo;OPUS-MT &mdash;
 Building open translation services for the World&rdquo;, EAMT 2020). The other models were trained
 by Argos Open Technologies on OPUS corpora; their packages do not state an explicit license.

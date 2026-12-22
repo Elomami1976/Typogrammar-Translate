@@ -10,19 +10,19 @@ from typogrammar_translate.core.exceptions import (
     UnsupportedLanguageError,
 )
 
-APPROVED = ["en", "ar", "fr", "es", "pt", "de", "it", "ru", "id", "ja"]
+APPROVED = ["en", "ar", "fr", "es", "pt", "de", "it", "ru", "id", "ja", "zh"]
 EXPECTED_DIRECTIONS = sorted(
     [("en", c) for c in APPROVED[1:]] + [(c, "en") for c in APPROVED[1:]]
 )
 
 
-def test_exactly_ten_languages():
+def test_exactly_eleven_languages():
     assert list(policy.SUPPORTED_CODES) == APPROVED
 
 
-def test_exactly_eighteen_directions():
+def test_exactly_twenty_directions():
     assert sorted(policy.PERMITTED_DIRECTIONS) == EXPECTED_DIRECTIONS
-    assert len(policy.PERMITTED_DIRECTIONS) == 18
+    assert len(policy.PERMITTED_DIRECTIONS) == 20
 
 
 @pytest.mark.parametrize("src,tgt", EXPECTED_DIRECTIONS)
@@ -43,7 +43,7 @@ def test_all_non_english_pairs_rejected(src, tgt):
     assert not policy.is_permitted(src, tgt)
 
 
-@pytest.mark.parametrize("src,tgt", [("ar", "fr"), ("fr", "de"), ("es", "ru"), ("ja", "ar"), ("pt", "it")])
+@pytest.mark.parametrize("src,tgt", [("ar", "fr"), ("fr", "de"), ("es", "ru"), ("ja", "ar"), ("pt", "it"), ("zh", "ja")])
 def test_prohibited_examples_from_specification(src, tgt):
     with pytest.raises(TranslationPolicyError):
         policy.validate_direction(src, tgt)
@@ -55,7 +55,7 @@ def test_identical_languages_rejected(code):
         policy.validate_direction(code, code)
 
 
-@pytest.mark.parametrize("bad", ["zh", "xx", "", "english", None, 5, "en-US", "../en"])
+@pytest.mark.parametrize("bad", ["zt", "zh-TW", "xx", "", "english", None, 5, "en-US", "../en"])
 def test_unsupported_codes_rejected(bad):
     with pytest.raises(UnsupportedLanguageError):
         policy.validate_direction(bad, "en")
@@ -65,6 +65,7 @@ def test_unsupported_codes_rejected(bad):
 
 def test_codes_are_normalized():
     assert policy.validate_direction(" EN ", "Ja") == ("en", "ja")
+    assert policy.validate_direction("ZH", "en") == ("zh", "en")
 
 
 def test_allowed_targets():

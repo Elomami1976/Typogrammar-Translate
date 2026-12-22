@@ -69,6 +69,8 @@ PINNED_MODELS: tuple[PinnedModel, ...] = (
     _m("id", "en", "1.9", "b494f6109dd7ceae32cb44cc721a14039abce938dc773a70087e73301ef4fed4", 68650073, _CC_BY),
     _m("en", "ja", "1.1", "16300cc4eaa85320520cabcf433b63d01be40ef6966251de72043a083408f716", 120470284, _UNSTATED),
     _m("ja", "en", "1.1", "623e3477959a815eb0a5ef53e09079ae8f1f9d3bbcd230473baf28c03fb83335", 117155716, _UNSTATED),
+    _m("en", "zh", "1.9", "433e7c4f034d87fbe2353161e05f18646d7999452f801a4e1f0378522b9850ab", 70743021, _CC_BY),
+    _m("zh", "en", "1.9", "62e7af5a3a48b530e47b7b3e5c78c2de79073ecd815750d2bf3ab35b4a67da2d", 74481402, _CC_BY),
 )
 
 PINNED_BY_DIRECTION: dict[tuple[str, str], PinnedModel] = {m.direction: m for m in PINNED_MODELS}

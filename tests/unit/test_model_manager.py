@@ -68,7 +68,7 @@ def test_two_roots_rejected(tmp_path):
         mm.inspect_archive(pkg)
 
 
-@pytest.mark.parametrize("src,tgt", [("fr", "de"), ("ar", "fr"), ("en", "zh"), ("en", "en")])
+@pytest.mark.parametrize("src,tgt", [("fr", "de"), ("ar", "fr"), ("en", "zt"), ("zh", "ja"), ("en", "en")])
 def test_prohibited_direction_package_rejected(tmp_path, src, tgt):
     pkg = make_package(tmp_path / "p.argosmodel", src, tgt)
     with pytest.raises(ModelPackageError, match="not one of the supported"):
@@ -185,9 +185,9 @@ def test_rmtree_refuses_outside_models_dir(manager, tmp_path):
     assert outside.exists()
 
 
-def test_statuses_cover_18_directions(manager):
+def test_statuses_cover_all_directions(manager):
     rows = manager.statuses()
-    assert len(rows) == 18
+    assert len(rows) == 20
     assert all(r.pinned is not None for r in rows)
     assert all(r.installed is None for r in rows)
 

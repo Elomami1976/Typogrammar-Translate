@@ -13,6 +13,9 @@ EN_US = Voice("en-us", "Microsoft Zira", (0x409,), "onecore")
 EN_GB = Voice("en-gb", "Microsoft Hazel", (0x809,), "sapi5")
 AR_SA = Voice("ar-sa", "Microsoft Naayf", (0x401,), "onecore")
 JA_JP = Voice("ja-jp", "Microsoft Haruka", (0x411,), "sapi5")
+ZH_HK = Voice("zh-hk", "Microsoft Tracy", (0xC04,), "onecore")
+ZH_TW = Voice("zh-tw", "Microsoft Hanhan", (0x404,), "onecore")
+ZH_CN = Voice("zh-cn", "Microsoft Huihui", (0x804,), "sapi5")
 # A voice whose *name* mentions French but whose metadata says German.
 MISLEADING = Voice("de-de", "French-sounding Hedda", (0x407,), "sapi5")
 
@@ -31,6 +34,14 @@ def test_matches_by_language_metadata():
     assert select_voice(voices, "ja") == JA_JP
     assert select_voice(voices, "de") == MISLEADING
     assert select_voice(voices, "fr") is None  # never matched by display name
+
+
+def test_chinese_prefers_mainland_voice():
+    # zh-CN wins even though the others are OneCore and sort earlier by name.
+    assert select_voice([ZH_HK, ZH_TW, ZH_CN], "zh") == ZH_CN
+    # Without a zh-CN voice any Chinese voice is still used.
+    assert select_voice([ZH_TW, EN_US], "zh") == ZH_TW
+    assert select_voice([ZH_CN], "ja") is None
 
 
 def test_no_substitution_with_other_language():

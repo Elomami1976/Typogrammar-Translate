@@ -33,7 +33,7 @@ def test_policy_checked_before_anything_else(engine):
     with pytest.raises(SameLanguageError):
         engine.translate("Hello", "en", "en")
     with pytest.raises(UnsupportedLanguageError):
-        engine.translate("Hello", "en", "zh")
+        engine.translate("Hello", "en", "zt")
 
 
 def test_input_validation(engine):

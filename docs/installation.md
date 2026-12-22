@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | OS | Windows 10 (1809+) or Windows 11, 64-bit (x64; ARM64 devices run it under emulation, which has not been tested) |
-| Disk | ~200 MB for the app; 65–300 MB per model (~2.1 GB for all 18) |
+| Disk | ~200 MB for the app; 65–300 MB per model (~2.3 GB for all 20) |
 | Memory | 4 GB RAM recommended (measured: ~105 MB idle, ~700 MB peak when switching models) |
 | Network | Only for downloading models and the optional update check |
 

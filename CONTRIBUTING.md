@@ -9,7 +9,7 @@ These are product requirements, and pull requests that break them will not be ac
 - **Offline and private.** Translation and speech must run locally. Do not add cloud
   translation or speech APIs, LLMs, telemetry, analytics, crash uploaders or accounts. Any
   new network endpoint must be user-initiated and documented in `docs/privacy.md`.
-- **English-only policy.** Exactly the 18 directions to or from English. No pivoting
+- **English-only policy.** Exactly the 20 directions to or from English. No pivoting
   between two non-English languages. Policy changes go through
   `core/language_policy.py` and must keep the tests in `tests/unit/test_language_policy.py`
   passing.

@@ -1,8 +1,8 @@
-; Inno Setup 6 script for TypoGrammar Translate 1.0.0
+; Inno Setup 6 script for TypoGrammar Translate 1.1.0
 ; Build: ISCC.exe /DSourceDir=<pyinstaller dist folder> /DOutputDir=<out> installer\typogrammar_translate.iss
 
 #define AppName "TypoGrammar Translate"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppPublisher "TypoGrammar"
 #define AppURL "https://typogrammar.com"
 #define AppExe "TypoGrammarTranslate.exe"
@@ -23,7 +23,7 @@ AppPublisherURL={#AppURL}
 AppSupportURL=https://github.com/Elomami1976/Typogrammar-Translate/issues
 AppUpdatesURL=https://github.com/Elomami1976/Typogrammar-Translate/releases
 AppCopyright=Copyright (c) 2026 TypoGrammar
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.1.0.0
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} Setup
 DefaultDirName={autopf}\TypoGrammar Translate

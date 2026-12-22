@@ -17,6 +17,7 @@ from ...core import language_policy as policy
 BADGE_COLORS = {
     "en": "#1F4FA3", "ar": "#0E7A4B", "fr": "#2C56C9", "es": "#C0392B", "pt": "#13805C",
     "de": "#33363B", "it": "#1E8A4C", "ru": "#2A5DB0", "id": "#C62E2E", "ja": "#B8243A",
+    "zh": "#D4381E",
 }
 
 

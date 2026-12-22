@@ -12,7 +12,7 @@ class TranslationPolicyError(TypoGrammarError):
 
 
 class UnsupportedLanguageError(TranslationPolicyError):
-    """A language code is not one of the ten approved languages."""
+    """A language code is not one of the approved languages."""
 
 
 class SameLanguageError(TranslationPolicyError):

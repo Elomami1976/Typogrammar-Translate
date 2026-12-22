@@ -67,7 +67,7 @@ and were reviewed from each package's README:
 
 | Direction(s) | Package version | License stated by upstream |
 |---|---|---|
-| en→fr, fr→en, es→en, en→pt, pt→en, en→id, id→en | 1.9 | **CC BY 4.0** — derived from OPUS-MT (Tiedemann & Thottingal, "OPUS-MT — Building open translation services for the World", EAMT 2020). Attribution required. |
+| en→fr, fr→en, es→en, en→pt, pt→en, en→id, id→en, en→zh, zh→en | 1.9 | **CC BY 4.0** — derived from OPUS-MT (Tiedemann & Thottingal, "OPUS-MT — Building open translation services for the World", EAMT 2020). Attribution required. |
 | en→ru, ru→en | 1.9 | **Not stated.** Trained by Argos Open Technologies on OPUS data (CCMatrix, GlobalVoices, MultiUN, …); README lists data citations. |
 | en→ar, ar→en, en→es, en→it, it→en | 1.0 | **Not stated.** Trained on OPUS corpora (OpenSubtitles, UNPC, ParaCrawl, EUbookshop, WikiMatrix). |
 | en→de, de→en | 1.3 | **Not stated.** README contains no license or data statement. |

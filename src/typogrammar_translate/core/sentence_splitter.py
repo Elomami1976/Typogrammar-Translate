@@ -3,8 +3,8 @@
 Neural MT models translate best one sentence at a time. Argos Translate's
 own splitters (Stanza, spaCy, MiniSBD) require PyTorch or may fetch data from
 the network, so TypoGrammar Translate uses this rule-based splitter that
-covers the ten supported languages (Latin, Cyrillic, Arabic and Japanese
-punctuation).
+covers the supported languages (Latin, Cyrillic, Arabic, Japanese and
+Chinese punctuation).
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def _split_long(sentence: str, limit: int = MAX_SENTENCE_CHARS) -> list[str]:
     while len(rest) > limit:
         window = rest[:limit]
         cut = -1
-        for sep in ("; ", "؛ ", ": ", ", ", "、", "، ", " "):
+        for sep in ("; ", "؛ ", "；", ": ", "：", ", ", "，", "、", "، ", " "):
             idx = window.rfind(sep)
             if idx > limit // 3:
                 cut = idx + len(sep)

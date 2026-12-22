@@ -28,6 +28,9 @@ class Language:
     locale_prefix: str = ""
     # Windows LCID primary language id (low 10 bits of the LCID).
     primary_lang_id: int = 0
+    # Full LCIDs of the preferred regional variant, used to rank voices when
+    # several regions share the primary language (e.g. zh-CN over zh-HK).
+    preferred_lcids: tuple[int, ...] = ()
 
 
 LANGUAGES: dict[str, Language] = {
@@ -45,15 +48,20 @@ LANGUAGES: dict[str, Language] = {
                  locale_prefix="ru", primary_lang_id=0x19),
         Language("id", "Indonesian", "Bahasa Indonesia", locale_prefix="id", primary_lang_id=0x21),
         Language("ja", "Japanese", "日本語", locale_prefix="ja", primary_lang_id=0x11),
+        Language("zh", "Chinese (Simplified)", "简体中文", locale_prefix="zh", primary_lang_id=0x04,
+                 preferred_lcids=(0x804, 0x1004)),
     )
 }
+
+# Languages written without spaces between sentences.
+NO_SPACE_LANGUAGES: frozenset[str] = frozenset({"ja", "zh"})
 
 SUPPORTED_CODES: tuple[str, ...] = tuple(LANGUAGES)
 NON_ENGLISH_CODES: tuple[str, ...] = tuple(c for c in SUPPORTED_CODES if c != ENGLISH)
 
 
 def permitted_directions() -> list[tuple[str, str]]:
-    """Return all 18 permitted (source, target) directions."""
+    """Return all permitted (source, target) directions (to/from English)."""
     out: list[tuple[str, str]] = []
     for code in NON_ENGLISH_CODES:
         out.append((ENGLISH, code))
@@ -81,7 +89,7 @@ def validate_direction(source: object, target: object) -> tuple[str, str]:
     """Validate a translation direction and return normalized codes.
 
     Raises a :class:`TranslationPolicyError` subclass when the request is not
-    one of the 18 approved direct directions.
+    one of the approved direct directions.
     """
     src = validate_language(source)
     tgt = validate_language(target)

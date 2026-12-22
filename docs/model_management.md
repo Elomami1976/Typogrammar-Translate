@@ -1,6 +1,6 @@
 # Model management
 
-Each of the 18 translation directions uses its own neural model package (`.argosmodel`)
+Each of the 20 translation directions uses its own neural model package (`.argosmodel`)
 from the Argos Translate package repository. Models are downloaded only when you ask for
 them and are stored in `%LOCALAPPDATA%\TypoGrammar\Translate\models`, unless you choose
 another folder in Settings.
@@ -23,7 +23,7 @@ integrity status and license. The footer shows the total storage used. Operation
 at a time in the background with a progress bar, and **Cancel** stops the current one
 safely.
 
-## Verified models (release 1.0.0)
+## Verified models (release 1.1.0)
 
 The upstream index has no checksums, so this release pins the SHA-256 of each package that
 was downloaded and test-translated:
@@ -39,6 +39,7 @@ was downloaded and test-translated:
 | en → ru / ru → en | 1.9 / 1.9 | 195.7 / 156.2 MB | SentencePiece | not stated |
 | en → id / id → en | 1.9 / 1.9 | 68.0 / 68.7 MB | BPE | CC BY 4.0 (OPUS-MT) |
 | en → ja / ja → en | 1.1 / 1.1 | 120.5 / 117.2 MB | SentencePiece | not stated |
+| en → zh / zh → en | 1.9 / 1.9 | 70.7 / 74.5 MB | SentencePiece | CC BY 4.0 (OPUS-MT) |
 
 Exact URLs and checksums are in `src/typogrammar_translate/core/model_registry.py`. Licensing
 notes are in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
@@ -69,7 +70,7 @@ in the *Integrity* column.
 ## Importing a model file
 
 Use **Import .argosmodel…** to install a package you downloaded yourself, for example on
-another computer. Packages for directions outside the 18 supported ones (such as fr → de) are
+another computer. Packages for directions outside the 20 supported ones (such as fr → de or en → zt, Traditional Chinese) are
 always rejected.
 
 ## Moving the models folder

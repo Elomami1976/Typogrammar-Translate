@@ -1,4 +1,4 @@
-"""Release check for the 18 approved translation models.
+"""Release check for the approved translation models.
 
 Steps (each optional):
   1. --index      Fetch the upstream Argos index and confirm every approved

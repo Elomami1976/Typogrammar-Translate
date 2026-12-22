@@ -74,8 +74,11 @@ def select_voice(voices: Iterable[Voice], lang_code: str, preferred_id: str = ""
     for v in candidates:
         if preferred_id and v.token_id == preferred_id:
             return v
-    # Prefer OneCore voices (newer, broader language coverage); stable order otherwise.
-    candidates.sort(key=lambda v: (v.source != "onecore", v.name.lower()))
+    # Prefer the language's preferred region (e.g. zh-CN for Simplified Chinese),
+    # then OneCore voices (newer, broader language coverage); stable order otherwise.
+    preferred = set(policy.LANGUAGES[lang_code].preferred_lcids)
+    candidates.sort(key=lambda v: (not preferred.intersection(v.lcids),
+                                   v.source != "onecore", v.name.lower()))
     return candidates[0]
 
 

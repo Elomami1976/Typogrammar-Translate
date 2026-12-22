@@ -69,7 +69,7 @@ def test_installed_models_discovered():
 def test_download_and_install_from_argos(tmp_path):
     engine = TranslationEngine(tmp_path / "models")
     mgr = ModelManager(engine)
-    assert mgr.refresh_index() == 18
+    assert mgr.refresh_index() == 20
     progress = []
     model = mgr.download_and_install("en", "fr", progress=lambda d, t: progress.append((d, t)))
     assert model.verified

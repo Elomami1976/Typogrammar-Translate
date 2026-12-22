@@ -332,7 +332,7 @@ class TranslationEngine:
 
     def _translate_text(self, lm: _LoadedModel, text: str, tgt: str, cancelled: CancelCheck) -> str:
         text = text.replace("\r\n", "\n").replace("\r", "\n")
-        joiner = "" if tgt == "ja" else " "
+        joiner = "" if tgt in policy.NO_SPACE_LANGUAGES else " "
         out_lines: list[str] = []
         for line in text.split("\n"):
             if cancelled():

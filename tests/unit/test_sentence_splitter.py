@@ -21,6 +21,21 @@ def test_japanese():
         "今日はいい天気ですね。", "駅はどこですか？", "はい！"]
 
 
+def test_chinese():
+    assert split_sentences("今天天气很好。火车站在哪里？太好了！") == [
+        "今天天气很好。", "火车站在哪里？", "太好了！"]
+    assert split_sentences("他说：“走吧。”然后离开了。") == ["他说：“走吧。”", "然后离开了。"]
+
+
+def test_long_chinese_sentence_splits_at_fullwidth_comma():
+    text = "，".join(["我们今天去公园散步"] * 60)
+    parts = split_sentences(text)
+    assert len(parts) > 1
+    assert all(len(p) <= MAX_SENTENCE_CHARS for p in parts)
+    assert all(p.endswith("，") for p in parts[:-1])
+    assert "".join(parts) == text
+
+
 def test_arabic_question_mark():
     assert split_sentences("كيف حالك؟ أنا بخير.") == ["كيف حالك؟", "أنا بخير."]
 

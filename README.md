@@ -17,14 +17,14 @@ project. Your text never leaves your PC: no cloud services, no accounts and no t
 
 - **Private, offline neural translation**: inference runs locally with CTranslate2. After the
   models are installed, translation works without an internet connection.
-- **10 languages, 18 directions**: English ↔ Arabic, French, Spanish, Portuguese, German,
-  Italian, Russian, Indonesian and Japanese.
+- **11 languages, 20 directions**: English ↔ Arabic, French, Spanish, Portuguese, German,
+  Italian, Russian, Indonesian, Japanese and Chinese (Simplified).
 - **Language Models manager**: install, update, remove and import models; see versions, sizes
   and installation progress. Every download is checked against a pinned SHA-256 checksum.
 - **Read aloud**: offline text-to-speech with the voices installed in Windows. The speaker
   buttons are disabled when no voice is installed for a language.
 - **Built for every script**: right-to-left layout for Arabic, and correct rendering of
-  Japanese and Cyrillic text.
+  Japanese, Chinese and Cyrillic text.
 - Light, dark and system themes; adjustable text size; high-DPI support; keyboard shortcuts.
 - Copy, clear, swap and an expanded reading view. Long texts run in the background and can
   be cancelled.
@@ -46,6 +46,7 @@ project. Your text never leaves your PC: no cloud services, no accounts and no t
 | Russian | `ru` | ✔ | ✔ |
 | Indonesian | `id` | ✔ | ✔ |
 | Japanese | `ja` | ✔ | ✔ |
+| Chinese (Simplified) | `zh` | ✔ | ✔ |
 
 ### English-only translation policy
 
@@ -59,7 +60,7 @@ packages for other directions even if they are present on disk.
 
 - Windows 10 (version 1809 or later) or Windows 11, 64-bit.
 - About 200 MB of disk space for the app, plus 65–300 MB per translation model
-  (about 2.1 GB for all 18).
+  (about 2.3 GB for all 20).
 - 4 GB RAM recommended. Measured on the development PC: about 105 MB after startup, and about
   700 MB peak while switching between models (two models are kept loaded at a time).
 - An internet connection only to download models (and, if you enable it, to check for updates).
@@ -86,7 +87,7 @@ Models are not included in the installer, so you only download the languages you
 
 1. Open **Language Models** in the sidebar.
 2. Click **Install** next to a direction, or choose a language and click
-   **Install both directions**. **Install all missing** downloads all 18 (about 2 GB).
+   **Install both directions**. **Install all missing** downloads all 20 (about 2.3 GB).
 3. Download and verification progress appears below the table.
 
 You can also **import** a `.argosmodel` file you already have. Details:
@@ -148,7 +149,7 @@ This runs lint and tests, collects the third-party licenses, builds with PyInsta
 ```powershell
 python -m pytest                                   # unit + UI tests (no models needed)
 
-# Real-model tests: download and verify the 18 models, then run everything
+# Real-model tests: download and verify the 20 models, then run everything
 python scripts\verify_models.py --index --download model-cache --install models --translate
 $env:TYPOGRAMMAR_TEST_MODELS_DIR = "$PWD\models"
 $env:TYPOGRAMMAR_TEST_MODEL_CACHE = "$PWD\model-cache"

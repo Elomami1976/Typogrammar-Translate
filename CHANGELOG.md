@@ -3,6 +3,24 @@
 All notable changes are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - Unreleased
+
+### Added
+- Chinese (Simplified) in both directions: English → Chinese and Chinese → English
+  (Argos packages version 1.9, derived from OPUS-MT, CC BY 4.0). The pinned manifest now
+  covers 20 models.
+- Chinese sentence handling: translated Chinese sentences are joined without spaces, and very
+  long sentences are broken at full-width punctuation (，；：).
+- Read aloud for Chinese prefers a mainland-China (zh-CN) voice over Taiwan or Hong Kong
+  voices when several are installed.
+
+### Changed
+- The Language Models screen counts models from the pinned manifest instead of a fixed
+  number.
+- The model download User-Agent now carries the app version.
+
+Traditional Chinese (`zt`) is not included.
+
 ## [1.0.0] - 2026-11-09
 
 First public release.

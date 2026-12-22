@@ -31,6 +31,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from .. import __version__
 from . import language_policy as policy
 from . import model_registry as registry
 from .exceptions import ModelDownloadError, ModelPackageError, OperationCancelledError
@@ -38,7 +39,7 @@ from .translator import INSTALL_INFO_FILE, InstalledModel, TranslationEngine, di
 
 log = logging.getLogger(__name__)
 
-USER_AGENT = "TypoGrammar-Translate/1.0.0"
+USER_AGENT = f"TypoGrammar-Translate/{__version__}"
 MAX_ARCHIVE_BYTES = 1_000_000_000  # 1 GB compressed
 MAX_UNPACKED_BYTES = 2_500_000_000
 MAX_MEMBERS = 5000

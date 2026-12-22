@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core import language_policy as policy
+from ..core import model_registry as registry
 from ..core.exceptions import ModelPackageError
 from ..core.model_manager import ModelStatus, inspect_archive
 from .app_context import AppContext
@@ -226,7 +227,7 @@ class ModelsPage(QWidget):
         total = self.ctx.manager.storage_bytes()
         count = len(self.ctx.engine.installed_models())
         self.storage_label.setText(
-            f"{count} of 18 models installed • {human_size(total)} used • "
+            f"{count} of {len(registry.PINNED_MODELS)} models installed • {human_size(total)} used • "
             f"{self.ctx.manager.models_dir}"
         )
 

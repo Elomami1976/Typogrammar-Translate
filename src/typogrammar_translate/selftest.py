@@ -30,6 +30,7 @@ SAMPLES = {
     "ru": "Привет! Как дела? Сегодня 25 градусов.",
     "id": "Saya suka makan nasi goreng. Berapa harganya?",
     "ja": "今日はいい天気ですね。駅はどこですか？",
+    "zh": "今天天气很好。火车站在哪里？",
 }
 
 

@@ -29,12 +29,14 @@ SAMPLES = {
     "ru": "Привет! Как дела? Сегодня 25 градусов.",
     "id": "Saya suka makan nasi goreng. Berapa harganya?",
     "ja": "今日はいい天気ですね。駅はどこですか？",
+    "zh": "今天天气很好。火车站在哪里？",
 }
 
 SCRIPT = {
     "ar": re.compile(r"[؀-ۿ]"),
     "ru": re.compile(r"[Ѐ-ӿ]"),
     "ja": re.compile(r"[぀-ヿ一-鿿]"),
+    "zh": re.compile(r"[一-鿿]"),
 }
 
 
@@ -117,6 +119,17 @@ def test_japanese_unicode(engine):
     out = engine.translate("Where is the train station?", "en", "ja")
     _looks_valid(out, "ja")
     assert " " not in out.strip() or len(out) > 20
+
+
+def test_chinese_simplified(engine):
+    _require(engine, "en", "zh")
+    _require(engine, "zh", "en")
+    out = engine.translate("Where is the train station? I would like a cup of tea.", "en", "zh")
+    _looks_valid(out, "zh")
+    assert "。 " not in out and "？ " not in out, f"sentences joined with spaces: {out!r}"
+    back = engine.translate("今天天气很好。我喜欢喝茶。", "zh", "en")
+    _looks_valid(back, "en")
+    assert len(back.split()) >= 4
 
 
 def test_unusual_unicode_input_is_safe(engine):

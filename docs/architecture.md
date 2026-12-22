@@ -9,7 +9,7 @@ src/typogrammar_translate/
   main.py                 entry point: logging, single-instance mutex, build_app()
   selftest.py             --self-test: headless verification of a (frozen) build
   core/                   no Qt imports - fully unit-testable
-    language_policy.py    the 10 languages, 18 directions, English-only rules
+    language_policy.py    the 11 languages, 20 directions, English-only rules
     translator.py         TranslationEngine: discovery, loading, inference
     sentence_splitter.py  offline rule-based sentence segmentation
     model_registry.py     pinned model manifest (SHA-256) + index parsing
@@ -34,7 +34,7 @@ src/typogrammar_translate/
 
 ## Translation pipeline
 
-1. **Policy** (`language_policy.validate_direction`): the codes must be among the ten approved
+1. **Policy** (`language_policy.validate_direction`): the codes must be among the eleven approved
    languages, the source and target must differ, and one side must be English. Otherwise a
    `TranslationPolicyError` is raised. The UI only offers legal pairs, but the engine checks
    every request independently.
@@ -44,7 +44,7 @@ src/typogrammar_translate/
    composite or pivot translation. `discover_models` ignores packages for any other direction
    found on disk.
 4. **Segmentation**: the text is split into lines (preserving blank lines), then into
-   sentences by `sentence_splitter` (Latin, Cyrillic, Arabic and Japanese punctuation, common
+   sentences by `sentence_splitter` (Latin, Cyrillic, Arabic, Japanese and Chinese punctuation, common
    abbreviations, decimals). Sentences over 400 characters are split at clause boundaries.
 5. **Tokenization**: SentencePiece or BPE (Argos `apply_bpe` + SacreMoses), matching how each
    package was trained.
@@ -54,7 +54,7 @@ src/typogrammar_translate/
    CTranslate2's `auto` mode can pick `int16` on some CPUs, which makes some Argos models
    (e.g. es → en) produce repeated garbage. As a safety net, runaway repetitive output is
    detected and the batch is retried with the model reloaded in `float32`.
-7. **Reassembly**: sentences are joined with a space (no space for Japanese), and lines are
+7. **Reassembly**: sentences are joined with a space (no space for Japanese or Chinese), and lines are
    restored.
 
 ### Why Argos Translate's own `translate` module is not used
@@ -69,14 +69,14 @@ TypoGrammar Translate therefore:
 - runs inference with CTranslate2 directly, with Argos's decoding parameters;
 - performs sentence splitting with its own deterministic splitter.
 
-Every Argos model package for the 18 directions was tested this way (see the release report
+Every Argos model package for the 20 directions was tested this way (see the release report
 in `CHANGELOG.md`).
 
 ### Memory
 
 Models are loaded lazily on first use. At most two are kept in memory (LRU) and the rest are
 unloaded. Measured on the development PC: about 105 MB working set after startup, and about
-700 MB peak while switching through all 18 models.
+700 MB peak while switching through all 18 models of release 1.0.0.
 
 ## Model management
 

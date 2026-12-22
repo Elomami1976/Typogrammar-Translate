@@ -4,7 +4,7 @@ from typogrammar_translate.core import model_registry as registry
 
 def test_pinned_manifest_covers_exactly_the_permitted_directions():
     assert {m.direction for m in registry.PINNED_MODELS} == set(policy.PERMITTED_DIRECTIONS)
-    assert len(registry.PINNED_MODELS) == 18
+    assert len(registry.PINNED_MODELS) == 20
 
 
 def test_pinned_entries_are_well_formed():
@@ -13,7 +13,7 @@ def test_pinned_entries_are_well_formed():
         assert m.size > 1_000_000
         assert registry._trusted_https(m.url)
         assert m.url.endswith(f"translate-{m.source}_{m.target}-{m.version.replace('.', '_')}.argosmodel")
-    assert len({m.sha256 for m in registry.PINNED_MODELS}) == 18
+    assert len({m.sha256 for m in registry.PINNED_MODELS}) == 20
 
 
 def test_pinned_lookup():
@@ -21,6 +21,9 @@ def test_pinned_lookup():
     assert m is not None and m.version == "1.1"
     assert registry.pinned_by_sha(m.sha256.upper()) == m
     assert registry.pinned_for("fr", "de") is None
+    zh = registry.pinned_for("zh", "en")
+    assert zh is not None and zh.version == "1.9" and zh.license.startswith("CC BY")
+    assert registry.pinned_for("en", "zt") is None
 
 
 def _entry(src, tgt, ver="1.9", link=None, **extra):
@@ -34,9 +37,10 @@ def _entry(src, tgt, ver="1.9", link=None, **extra):
 
 def test_parse_index_keeps_only_approved_direct_directions():
     idx = registry.parse_index([
-        _entry("en", "fr"), _entry("fr", "de"), _entry("en", "zh"), _entry("ja", "en", "1.1"),
+        _entry("en", "fr"), _entry("fr", "de"), _entry("en", "zt"), _entry("ja", "en", "1.1"),
+        _entry("zh", "en"),
     ])
-    assert set(idx) == {("en", "fr"), ("ja", "en")}
+    assert set(idx) == {("en", "fr"), ("ja", "en"), ("zh", "en")}
 
 
 def test_parse_index_rejects_untrusted_links_and_bad_metadata():

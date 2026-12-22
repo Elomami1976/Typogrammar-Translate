@@ -227,7 +227,7 @@ def test_navigation_and_shortcuts(make_window, qtbot):
     for key in ("models", "settings", "about", "translate"):
         qtbot.mouseClick(win.sidebar.buttons[key], Qt.LeftButton)
         assert win.current_page() == key
-    assert win.models_page.table.rowCount() == 18
+    assert win.models_page.table.rowCount() == 20
 
 
 def test_settings_persistence(make_window, data_dir):
@@ -251,7 +251,7 @@ def test_voice_table_lists_missing_languages(make_window):
     table = win.settings_page.voice_table
     texts = [table.item(r, 1).text() for r in range(table.rowCount())]
     assert "Fake English" in texts
-    assert sum("No voice installed" in t for t in texts) == 9
+    assert sum("No voice installed" in t for t in texts) == len(policy.SUPPORTED_CODES) - 1
 
 
 @pytest.mark.parametrize("size", [(980, 660), (1320, 880), (1920, 1200)])
